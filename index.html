@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ScoreLift — IELTS Preparation Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{
+  fontFamily:{sans:['DM Sans','system-ui','sans-serif'],mono:['DM Mono','monospace']},
+  colors:{
+    s:{50:'#f0f4ff',100:'#dde5ff',200:'#c0cfff',300:'#92abff',400:'#6484fa',500:'#4a65f5',600:'#3245e0',700:'#2535c0',800:'#1e2b99',900:'#1a2577',950:'#111540'},
+    c:{400:'#22d3ee',500:'#06b6d4',600:'#0891b2'},
+    g:{400:'#4ade80',500:'#22c55e',600:'#16a34a'},
+    a:{400:'#fb923c',500:'#f97316'},
+    r:{400:'#f87171',500:'#ef4444'},
+    bg:'#0d1117',
+    surface:'#161b27',
+    panel:'#1c2333',
+    border:'#2a3349',
+    muted:'#4a5770',
+    dim:'#8292b0',
+    text:'#dce4f5',
+    bright:'#f0f4ff'
+  }
+}}}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:#0d1117;color:#dce4f5;overflow:hidden}
+::selection{background:#3245e0;color:#fff}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2a3349;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#3245e0}
+
+/* ── Layout ── */
+#root{display:flex;height:100vh;width:100vw;overflow:hidden}
+#sb{width:220px;min-width:220px;background:#161b27;border-right:1px solid #2a3349;display:flex;flex-direction:column;transition:width .25s}
+#content{flex:1;overflow-y:auto;background:#0d1117}
+
+/* ── Sidebar nav ── */
+.ni{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:7px;cursor:pointer;color:#8292b0;font-size:.84rem;font-weight:500;transition:all .18s;margin:1px 8px;user-select:none;position:relative}
+.ni:hover{background:#1c2333;color:#dce4f5}
+.ni.on{background:#1c2333;color:#f0f4ff;font-weight:600}
+/* Signature element: left-border accent on active nav item */
+.ni.on::before{content:'';position:absolute;left:-8px;top:25%;bottom:25%;width:3px;background:linear-gradient(180deg,#4a65f5,#22d3ee);border-radius:0 3px 3px 0}
+.ni svg{width:16px;height:16px;flex-shrink:0}
+.ni .badge-pill{margin-left:auto;background:#2535c0;color:#92abff;font-size:.65rem;font-weight:700;padding:1px 7px;border-radius:99px}
+
+/* ── Panels ── */
+.pnl{display:none;padding:28px 32px;min-height:100%;animation:fadeUp .22s ease}
+.pnl.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Cards ── */
+.card{background:#161b27;border:1px solid #2a3349;border-radius:12px;padding:20px}
+.card-inner{background:#1c2333;border:1px solid #2a3349;border-radius:9px;padding:14px}
+
+/* ── Signature: accent-border cards ── */
+.card-accent-blue{border-left:3px solid #4a65f5}
+.card-accent-cyan{border-left:3px solid #22d3ee}
+.card-accent-green{border-left:3px solid #22c55e}
+.card-accent-orange{border-left:3px solid #f97316}
+
+/* ── Inputs ── */
+.inp{width:100%;background:#1c2333;border:1px solid #2a3349;border-radius:7px;padding:9px 13px;color:#dce4f5;font-family:'DM Sans',sans-serif;font-size:.875rem;outline:none;transition:border-color .18s}
+.inp:focus{border-color:#4a65f5;box-shadow:0 0 0 3px rgba(74,101,245,.12)}
+.inp::placeholder{color:#4a5770}
+textarea.inp{resize:vertical;line-height:1.75}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:7px;font-weight:600;font-size:.84rem;cursor:pointer;border:none;transition:all .18s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.btn-blue{background:#3245e0;color:#fff;box-shadow:0 2px 10px rgba(50,69,224,.3)}
+.btn-blue:hover:not(:disabled){background:#4a65f5;box-shadow:0 4px 18px rgba(74,101,245,.4);transform:translateY(-1px)}
+.btn-cyan{background:#0891b2;color:#fff;box-shadow:0 2px 10px rgba(8,145,178,.25)}
+.btn-cyan:hover:not(:disabled){background:#06b6d4;transform:translateY(-1px)}
+.btn-green{background:#16a34a;color:#fff;box-shadow:0 2px 10px rgba(22,163,74,.25)}
+.btn-green:hover:not(:disabled){background:#22c55e;transform:translateY(-1px)}
+.btn-orange{background:#ea580c;color:#fff}
+.btn-orange:hover:not(:disabled){background:#f97316;transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1px solid #2a3349;color:#8292b0}
+.btn-ghost:hover:not(:disabled){border-color:#4a65f5;color:#dce4f5;background:#1c2333}
+.btn-danger{background:#be123c;color:#fff}
+.btn-danger:hover:not(:disabled){background:#ef4444}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+.btn-xs{padding:3px 9px;font-size:.72rem;border-radius:5px}
+
+/* ── Tags ── */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:600;letter-spacing:.03em}
+.tag-blue{background:rgba(74,101,245,.14);color:#92abff;border:1px solid rgba(74,101,245,.25)}
+.tag-cyan{background:rgba(34,211,238,.1);color:#22d3ee;border:1px solid rgba(34,211,238,.2)}
+.tag-green{background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.tag-orange{background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.2)}
+.tag-red{background:rgba(248,113,113,.1);color:#f87171;border:1px solid rgba(248,113,113,.2)}
+
+/* ── Progress bars ── */
+.pbar{height:6px;background:#2a3349;border-radius:99px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* ── Blank inputs ── */
+.blank{display:inline-block;background:#1c2333;border:none;border-bottom:2px solid #3245e0;color:#dce4f5;font-size:.85rem;padding:2px 7px;width:140px;outline:none;font-family:'DM Mono',monospace;transition:border-color .18s}
+.blank:focus{border-color:#22d3ee}
+.blank.ok{border-color:#22c55e;color:#4ade80}
+.blank.bad{border-color:#ef4444;color:#f87171}
+
+/* ── Feedback rows ── */
+.fb{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;font-size:.83rem;margin-bottom:7px;line-height:1.5}
+.fb-ok{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.18);color:#bbf7d0}
+.fb-warn{background:rgba(251,146,60,.07);border:1px solid rgba(251,146,60,.18);color:#fed7aa}
+.fb-err{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.18);color:#fecaca}
+
+/* ── Modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .22s}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal-box{background:#161b27;border:1px solid #2a3349;border-radius:14px;padding:28px;max-width:460px;width:92%;box-shadow:0 24px 64px rgba(0,0,0,.6);transform:scale(.96);transition:transform .22s}
+.modal-bg.open .modal-box{transform:scale(1)}
+
+/* ── Toast ── */
+#toasts{position:fixed;top:18px;right:18px;z-index:999;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.toast{padding:11px 16px;border-radius:9px;font-size:.82rem;font-weight:600;max-width:300px;transform:translateX(120%);transition:transform .3s cubic-bezier(.4,0,.2,1);pointer-events:all;line-height:1.4}
+.toast.show{transform:translateX(0)}
+.toast-ok{background:#166534;color:#dcfce7;border-left:3px solid #4ade80}
+.toast-err{background:#881337;color:#ffe4e6;border-left:3px solid #f87171}
+.toast-info{background:#1e3a8a;color:#dbeafe;border-left:3px solid #60a5fa}
+
+/* ── Stat tiles ── */
+.stat{background:#161b27;border:1px solid #2a3349;border-radius:10px;padding:16px;text-align:center}
+.stat-n{font-size:1.9rem;font-weight:700;line-height:1;letter-spacing:-.03em}
+.stat-l{font-size:.72rem;color:#8292b0;margin-top:4px;font-weight:500}
+
+/* ── Radio options (reading) ── */
+.ropt{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:.84rem;color:#8292b0;transition:all .15s;border:1px solid transparent;user-select:none}
+.ropt:hover{background:#1c2333;color:#dce4f5}
+.ropt.sel{background:rgba(74,101,245,.12);color:#92abff;border-color:rgba(74,101,245,.25)}
+.ropt.right{background:rgba(74,222,128,.1);color:#4ade80;border-color:rgba(74,222,128,.25);pointer-events:none}
+.ropt.wrong{background:rgba(248,113,113,.08);color:#f87171;border-color:rgba(248,113,113,.2);pointer-events:none}
+.ropt.lock{pointer-events:none}
+
+/* ── Speaking wave ── */
+.wbar{width:3px;border-radius:2px;background:#3245e0;transform-origin:bottom;transition:background .3s}
+.wbar.pulse{animation:wv .6s ease-in-out infinite alternate}
+@keyframes wv{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+
+/* ── Radar canvas wrapper ── */
+#radar-wrap{display:flex;justify-content:center;align-items:center;padding:8px 0}
+
+/* ── Heatmap cells ── */
+.hc{width:12px;height:12px;border-radius:2px;background:#1c2333;flex-shrink:0}
+.hc.l1{background:rgba(74,101,245,.25)}
+.hc.l2{background:rgba(74,101,245,.5)}
+.hc.l3{background:rgba(74,101,245,.8)}
+.hc.l4{background:#4a65f5}
+
+/* ── Pricing ── */
+.price-card{background:#161b27;border:1px solid #2a3349;border-radius:14px;padding:26px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+.price-card:hover{transform:translateY(-3px)}
+.price-card.featured{border-color:#3245e0}
+.price-card.featured::after{content:'Best Value';position:absolute;top:14px;right:-22px;background:linear-gradient(90deg,#3245e0,#06b6d4);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.08em;padding:3px 32px;transform:rotate(40deg)}
+
+/* ── Responsive sidebar collapse ── */
+@media(max-width:720px){
+  #sb{width:52px;min-width:52px}
+  .ni span,.sb-label,.plan-box-text{display:none}
+  .ni{padding:11px;justify-content:center}
+  .ni::before{left:-4px}
+  .ni .badge-pill{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<!-- ═══ PAYMENT MODAL ═══ -->
+<div class="modal-bg" id="pay-modal">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-s-700 to-c-500 flex items-center justify-center text-white" style="background:linear-gradient(135deg,#2535c0,#06b6d4)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        </div>
+        <div>
+          <div class="font-semibold text-bright text-sm" style="color:#f0f4ff">ScoreLift Premium</div>
+          <div class="text-xs" style="color:#8292b0">Secure simulated checkout</div>
+        </div>
+      </div>
+      <button onclick="closePayModal()" style="color:#8292b0;background:none;border:none;cursor:pointer;font-size:1.1rem">✕</button>
+    </div>
+
+    <div class="card-inner mb-4" style="background:#1c2333">
+      <div class="flex justify-between text-sm mb-1">
+        <span style="color:#8292b0">ScoreLift Premium · Annual</span>
+        <span style="color:#f0f4ff;font-weight:700">$149.00</span>
+      </div>
+      <div style="font-size:.72rem;color:#4ade80">✓ Save 42% vs monthly · $12.42 / month</div>
+    </div>
+
+    <!-- Card form -->
+    <div class="space-y-3 mb-4">
+      <div>
+        <label class="text-xs mb-1 block" style="color:#8292b0">Card number</label>
+        <input id="pm-num" class="inp" placeholder="4242 4242 4242 4242" maxlength="19" oninput="fmtCard(this)"/>
+        <div id="pm-num-err" class="text-xs mt-1 hidden" style="color:#f87171"></div>
+      </div>
+      <div class="flex gap-3">
+        <div class="flex-1">
+          <label class="text-xs mb-1 block" style="color:#8292b0">Expiry</label>
+          <input id="pm-exp" class="inp" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)"/>
+        </div>
+        <div class="flex-1">
+          <label class="text-xs mb-1 block" style="color:#8292b0">CVC</label>
+          <input id="pm-cvc" class="inp" placeholder="•••" maxlength="3" type="password"/>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs mb-1 block" style="color:#8292b0">Name on card</label>
+        <input id="pm-name" class="inp" placeholder="Full name"/>
+      </div>
+    </div>
+
+    <button id="pm-btn" class="btn btn-blue w-full justify-center py-3 text-sm" onclick="processPayment()">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      Pay $149.00
+    </button>
+    <p class="text-center mt-3" style="font-size:.7rem;color:#4a5770">🔒 256-bit SSL · This is a demo — no real charge occurs</p>
+  </div>
+</div>
+
+<!-- ═══ ROOT ═══ -->
+<div id="root">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside id="sb">
+    <div class="flex items-center gap-2.5 px-4 py-4 border-b" style="border-color:#2a3349">
+      <div class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-white font-black text-xs" style="background:linear-gradient(135deg,#3245e0,#22d3ee)">SL</div>
+      <span class="sb-label font-bold text-sm" style="color:#f0f4ff">ScoreLift</span>
+    </div>
+
+    <nav class="flex-1 py-3 overflow-y-auto">
+      <div class="px-4 mb-1 sb-label" style="font-size:.65rem;font-weight:700;letter-spacing:.1em;color:#4a5770;text-transform:uppercase">Main</div>
+      <div class="ni on" id="nav-dashboard" onclick="goTo('dashboard',this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="ni" id="nav-listening" onclick="goTo('listening',this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+        <span>Listening</span>
+      </div>
+      <div class="ni" id="nav-reading" onclick="goTo('reading',this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>Reading</span>
+      </div>
+      <div class="ni" id="nav-writing" onclick="goTo('writing',this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        <span>Writing</span>
+      </div>
+      <div class="ni" id="nav-speaking" onclick="goTo('speaking',this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+        <span>Speaking</span>
+      </div>
+
+      <div class="px-4 mt-4 mb-1 sb-label" style="font-size:.65rem;font-weight:700;letter-spacing:.1em;color:#4a5770;text-transform:uppercase">Account</div>
+      <div class="ni" id="nav-pricing" onclick="goTo('pricing',this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+        <span>Upgrade</span>
+        <span class="badge-pill" id="sb-plan-pill">FREE</span>
+      </div>
+      <div class="ni" id="nav-account" onclick="goTo('account',this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span>Account</span>
+      </div>
+    </nav>
+
+    <!-- Plan box -->
+    <div class="mx-2 mb-3 p-3 rounded-lg border" style="background:#1c2333;border-color:#2a3349">
+      <div class="plan-box-text text-xs font-semibold mb-2" style="color:#8292b0" id="sb-plan-label">Free Plan</div>
+      <button id="sb-upgrade-btn" class="btn btn-blue btn-sm w-full justify-center" onclick="goTo('pricing',document.getElementById('nav-pricing'))">Upgrade ↑</button>
+    </div>
+  </aside>
+
+  <!-- ══ CONTENT ══ -->
+  <main id="content">
+
+    <!-- ─────────────────── DASHBOARD ─────────────────── -->
+    <div class="pnl on" id="pnl-dashboard">
+      <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+        <div>
+          <h1 class="text-xl font-bold mb-0.5" style="color:#f0f4ff">Your Dashboard</h1>
+          <p class="text-sm" style="color:#8292b0">All progress is saved locally in your browser.</p>
+        </div>
+        <div id="dash-plan-tag" class="tag tag-blue">Free Plan</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <div class="stat card-accent-blue">
+          <div class="stat-n" id="ds-l" style="color:#92abff">—</div>
+          <div class="stat-l">Listening Avg</div>
+        </div>
+        <div class="stat card-accent-cyan">
+          <div class="stat-n" id="ds-r" style="color:#22d3ee">—</div>
+          <div class="stat-l">Reading Avg</div>
+        </div>
+        <div class="stat card-accent-green">
+          <div class="stat-n" id="ds-w" style="color:#4ade80">0</div>
+          <div class="stat-l">Writing Drafts</div>
+        </div>
+        <div class="stat card-accent-orange">
+          <div class="stat-n" id="ds-streak" style="color:#fb923c">0</div>
+          <div class="stat-l">Day Streak 🔥</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <!-- Radar Chart -->
+        <div class="card">
+          <div class="text-sm font-semibold mb-3" style="color:#f0f4ff">Band Score Radar</div>
+          <div id="radar-wrap"><canvas id="radar" width="220" height="220"></canvas></div>
+        </div>
+
+        <!-- Section progress bars -->
+        <div class="card">
+          <div class="text-sm font-semibold mb-4" style="color:#f0f4ff">Section Progress <span class="text-xs font-normal" style="color:#8292b0">vs. your target</span></div>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span style="color:#dce4f5">Listening</span><span id="prog-l-txt" style="color:#92abff">—</span></div>
+              <div class="pbar"><div class="pbar-fill" id="prog-l" style="width:0%;background:linear-gradient(90deg,#2535c0,#4a65f5)"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span style="color:#dce4f5">Reading</span><span id="prog-r-txt" style="color:#22d3ee">—</span></div>
+              <div class="pbar"><div class="pbar-fill" id="prog-r" style="width:0%;background:linear-gradient(90deg,#0891b2,#22d3ee)"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span style="color:#dce4f5">Writing</span><span id="prog-w-txt" style="color:#4ade80">—</span></div>
+              <div class="pbar"><div class="pbar-fill" id="prog-w" style="width:0%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span style="color:#dce4f5">Speaking</span><span id="prog-s-txt" style="color:#fb923c">—</span></div>
+              <div class="pbar"><div class="pbar-fill" id="prog-s" style="width:0%;background:linear-gradient(90deg,#ea580c,#fb923c)"></div></div>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t flex items-center gap-3" style="border-color:#2a3349">
+            <span class="text-xs" style="color:#8292b0">Target band:</span>
+            <select id="target-sel" class="inp flex-1" onchange="saveTarget(this.value)">
+              <option value="5">5.0</option><option value="5.5">5.5</option>
+              <option value="6">6.0</option><option value="6.5" selected>6.5</option>
+              <option value="7">7.0</option><option value="7.5">7.5</option>
+              <option value="8">8.0</option><option value="8.5">8.5</option><option value="9">9.0</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity heatmap + History -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card">
+          <div class="text-sm font-semibold mb-3" style="color:#f0f4ff">Activity (last 10 weeks)</div>
+          <div id="heatmap" class="flex gap-1 flex-wrap"></div>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs" style="color:#8292b0">Less</span>
+            <div class="hc"></div><div class="hc l1"></div><div class="hc l2"></div><div class="hc l3"></div><div class="hc l4"></div>
+            <span class="text-xs" style="color:#8292b0">More</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="text-sm font-semibold mb-3" style="color:#f0f4ff">Score History</div>
+          <div id="score-hist" class="space-y-0 overflow-auto" style="max-height:160px">
+            <div class="text-sm text-center py-4" style="color:#4a5770">Complete a quiz to see scores here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─────────────────── LISTENING ─────────────────── -->
+    <div class="pnl" id="pnl-listening">
+      <div class="mb-5">
+        <h1 class="text-xl font-bold mb-0.5" style="color:#f0f4ff">Listening — Section 2</h1>
+        <p class="text-sm" style="color:#8292b0">University orientation talk · Fill in the blanks · No more than two words</p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div class="xl:col-span-2 space-y-4">
+          <!-- Player -->
+          <div class="card card-accent-cyan">
+            <div class="text-xs font-semibold mb-2" style="color:#22d3ee">AUDIO TRACK</div>
+            <div class="card-inner mb-3" style="background:#1c2333">
+              <audio id="l-audio" controls class="w-full">
+                <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"/>
+                <source src="https://upload.wikimedia.org/wikipedia/commons/2/21/Es-un_poco_sencillo.ogg" type="audio/ogg"/>
+              </audio>
+              <p class="text-xs mt-2 text-center" style="color:#4a5770">Sample copyright-free audio · Read the script below before answering</p>
+            </div>
+
+            <!-- Questions -->
+            <div class="text-xs font-semibold mb-3" style="color:#8292b0">QUESTIONS 1–5 · Complete the sentences</div>
+            <div class="space-y-3 text-sm leading-relaxed" style="color:#dce4f5">
+              <div class="card-inner card-accent-blue">
+                <span class="text-xs font-bold mr-1" style="color:#92abff">Q1</span>
+                The campus library opens at <input class="blank" id="l1" placeholder="time"/>  on weekdays.
+              </div>
+              <div class="card-inner card-accent-blue">
+                <span class="text-xs font-bold mr-1" style="color:#92abff">Q2</span>
+                To use the gym, students must show their <input class="blank" id="l2" placeholder="item"/>.
+              </div>
+              <div class="card-inner card-accent-blue">
+                <span class="text-xs font-bold mr-1" style="color:#92abff">Q3</span>
+                The international student office is in the <input class="blank" id="l3" placeholder="building"/> building.
+              </div>
+              <div class="card-inner card-accent-blue">
+                <span class="text-xs font-bold mr-1" style="color:#92abff">Q4</span>
+                Free English classes are held every <input class="blank" id="l4" placeholder="day"/>.
+              </div>
+              <div class="card-inner card-accent-blue">
+                <span class="text-xs font-bold mr-1" style="color:#92abff">Q5</span>
+                The emergency helpline number is <input class="blank" id="l5" placeholder="number"/>.
+              </div>
+            </div>
+
+            <div class="flex gap-3 mt-4 flex-wrap">
+              <button class="btn btn-cyan" onclick="submitListening()">Submit Answers</button>
+              <button class="btn btn-ghost btn-sm" onclick="resetListening()">Reset</button>
+            </div>
+            <div id="l-result" class="hidden mt-4 p-4 rounded-lg border"></div>
+          </div>
+
+          <!-- Script -->
+          <div class="card">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs font-semibold" style="color:#8292b0">AUDIO SCRIPT (reference)</div>
+              <button class="btn btn-ghost btn-xs" onclick="toggleEl('l-script')">Show / Hide</button>
+            </div>
+            <div id="l-script" class="hidden card-inner text-xs leading-relaxed" style="color:#8292b0">
+              <p><em>"Good morning, everyone. Welcome to Greenfield University. Let me run through some key information. The library opens at <strong style="color:#22d3ee">eight o'clock</strong> on weekdays and at nine on weekends. If you want to use the sports facilities, you'll need your <strong style="color:#22d3ee">student card</strong> — no card, no entry. For any visa or overseas support, head to the <strong style="color:#22d3ee">Hartley</strong> building on South Campus. We also run free English sessions — these happen every <strong style="color:#22d3ee">Wednesday</strong> afternoon, sign-up is online. Finally, save this number: our emergency line is <strong style="color:#22d3ee">0800 1234</strong>, available 24 hours."</em></p>
+              <div class="mt-2 pt-2 border-t" style="border-color:#2a3349">
+                <span style="color:#22d3ee;font-weight:600">Answers:</span> eight o'clock · student card · Hartley · Wednesday · 0800 1234
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side panel -->
+        <div class="space-y-4">
+          <div class="card card-accent-cyan">
+            <div class="text-xs font-semibold mb-2" style="color:#22d3ee">BAND GUIDE</div>
+            <div class="space-y-2 text-xs" style="color:#8292b0">
+              <div class="flex justify-between"><span>5/5</span><span style="color:#4ade80;font-weight:700">Band 8.5–9.0</span></div>
+              <div class="flex justify-between"><span>4/5</span><span style="color:#92abff;font-weight:700">Band 7.0–7.5</span></div>
+              <div class="flex justify-between"><span>3/5</span><span style="color:#fb923c;font-weight:700">Band 5.5–6.0</span></div>
+              <div class="flex justify-between"><span>2/5</span><span style="color:#f87171;font-weight:700">Band 4.5–5.0</span></div>
+              <div class="flex justify-between"><span>0–1/5</span><span style="color:#f87171;font-weight:700">Band ≤ 4.0</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="text-xs font-semibold mb-2" style="color:#8292b0">TIPS</div>
+            <div class="space-y-2 text-xs leading-relaxed" style="color:#8292b0">
+              <div>→ Read all questions before pressing play.</div>
+              <div>→ Spelling must be exact — e.g. "eight o'clock" not "8 o'clock".</div>
+              <div>→ Numbers, days, and proper nouns are common answers.</div>
+              <div>→ The answer order follows the recording.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="text-xs font-semibold mb-2" style="color:#8292b0">MY LISTENING HISTORY</div>
+            <div id="l-hist"><div class="text-xs text-center py-3" style="color:#4a5770">No attempts yet</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─────────────────── READING ─────────────────── -->
+    <div class="pnl" id="pnl-reading">
+      <div class="mb-5">
+        <h1 class="text-xl font-bold mb-0.5" style="color:#f0f4ff">Reading — Passage 1</h1>
+        <p class="text-sm" style="color:#8292b0">IELTS Academic · Multiple choice · The Psychology of Deep Work</p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <!-- Passage -->
+        <div class="card" style="overflow-y:auto;max-height:78vh">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="tag tag-blue">Academic</span>
+            <span class="tag tag-cyan">Passage 1</span>
+            <span class="ml-auto text-xs" style="color:#4a5770">~480 words</span>
+          </div>
+          <h2 class="font-bold text-base mb-3" style="color:#f0f4ff">The Psychology of Deep Work</h2>
+          <div class="text-sm leading-7" style="color:#8292b0">
+            <p class="mb-3">In an era defined by constant connectivity, the capacity to perform cognitively demanding tasks free from distraction has become simultaneously rarer and more economically valuable. Computer scientist and author Cal Newport coined the term <em>deep work</em> to describe professional activities performed in a state of distraction-free concentration that push cognitive capabilities to their limit. He contrasts this with <em>shallow work</em> — logistical, non-cognitively demanding tasks often performed while distracted, which create little new value and are easy to replicate.</p>
+            <p class="mb-3">Neurological research lends weight to Newport's framework. The brain's capacity to sustain focused attention is finite and depletes over time — a phenomenon psychologists term <em>ego depletion</em>. Studies using functional MRI scanning have demonstrated that the prefrontal cortex, responsible for executive function and complex reasoning, shows markedly reduced activity following periods of fragmented attention. Workers who habitually switch between tasks show a measurable increase in error rates and a decrease in creative output compared to those who complete tasks sequentially and without interruption.</p>
+            <p class="mb-3">The economic implications are significant. A McKinsey study found that high-skill knowledge workers who entered a state of flow — defined by psychologist Mihaly Csikszentmihalyi as a condition of complete absorption in a challenging task — were five times more productive than those in a normal working state. Yet paradoxically, the same study found that these workers spent less than five percent of their working week in this optimal state, with the remainder consumed by emails, meetings, and reactive tasks.</p>
+            <p class="mb-3">Critics of the deep work hypothesis argue that it overvalues solitary, focused effort at the expense of collaborative intelligence. Open-plan offices and digital communication tools, they contend, facilitate the serendipitous exchange of ideas that underpins innovation. Research from MIT's Human Dynamics Laboratory found that in-person interaction patterns were the strongest predictors of team productivity — more so than individual IQ, personality, or skill levels combined.</p>
+            <p>Nevertheless, a growing body of evidence suggests that even in collaborative environments, individuals benefit from deliberately scheduled periods of uninterrupted concentration. Organisations such as GitHub and Basecamp have pioneered "no-meeting" days and asynchronous communication policies that protect deep work time without sacrificing collaboration. The emerging consensus is not that solitude always beats collaboration, but that modern workplaces systematically undervalue focused individual effort — and that correcting this imbalance is both possible and measurably beneficial.</p>
+          </div>
+        </div>
+
+        <!-- Questions -->
+        <div class="card">
+          <div class="text-sm font-semibold mb-4" style="color:#f0f4ff">Questions 1–5 · Choose the best answer</div>
+          <div id="rdg-qs" class="space-y-4"></div>
+          <div class="flex gap-3 mt-5 flex-wrap">
+            <button class="btn btn-green" onclick="submitReading()">Submit Reading</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetReading()">Reset</button>
+          </div>
+          <div id="r-result" class="hidden mt-4 p-4 rounded-lg border"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─────────────────── WRITING ─────────────────── -->
+    <div class="pnl" id="pnl-writing">
+      <div class="mb-5">
+        <h1 class="text-xl font-bold mb-0.5" style="color:#f0f4ff">Writing Task 2 Evaluator</h1>
+        <p class="text-sm" style="color:#8292b0">Live word counter · AI-style structure checker · cohesion analysis</p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div class="xl:col-span-2 space-y-4">
+          <!-- Prompt -->
+          <div class="card card-accent-orange">
+            <div class="text-xs font-semibold mb-1" style="color:#fb923c">TASK PROMPT</div>
+            <p class="text-sm leading-relaxed" style="color:#dce4f5"><strong style="color:#f0f4ff">Some people believe the internet has made the world a better place, while others argue it has created more problems than it has solved.</strong> Discuss both views and give your own opinion. Write at least 250 words.</p>
+          </div>
+
+          <!-- Editor -->
+          <div class="card p-0 overflow-hidden">
+            <!-- Toolbar -->
+            <div class="flex items-center justify-between px-4 py-2.5 border-b" style="background:#1c2333;border-color:#2a3349">
+              <div class="flex items-center gap-3">
+                <div class="flex gap-1">
+                  <div class="w-2.5 h-2.5 rounded-full" style="background:#ef4444;opacity:.7"></div>
+                  <div class="w-2.5 h-2.5 rounded-full" style="background:#f59e0b;opacity:.7"></div>
+                  <div class="w-2.5 h-2.5 rounded-full" style="background:#22c55e;opacity:.7"></div>
+                </div>
+                <span class="text-xs font-mono" style="color:#4a5770">task2-essay.txt</span>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="text-xs font-mono" style="color:#f0f4ff"><span id="wc">0</span> words</span>
+                <span id="wc-status" class="text-xs font-semibold" style="color:#f87171">Below minimum</span>
+              </div>
+            </div>
+            <textarea id="essay" class="inp rounded-none border-0 text-sm leading-7" style="min-height:260px;padding:18px 20px;background:#161b27"
+              placeholder="Write your essay here. Structure: Introduction → Body 1 (view 1) → Body 2 (view 2 / your position) → Conclusion.
+
+Use cohesive devices throughout: Furthermore, However, On the other hand, In conclusion, As a result, For instance…"
+              oninput="liveWriting()"></textarea>
+            <!-- Footer bar -->
+            <div class="flex items-center justify-between px-4 py-2.5 border-t flex-wrap gap-2" style="background:#1c2333;border-color:#2a3349">
+              <div class="flex items-center gap-3">
+                <div class="pbar w-28"><div class="pbar-fill" id="wc-bar" style="width:0%;background:linear-gradient(90deg,#3245e0,#22d3ee)"></div></div>
+                <span class="text-xs" style="color:#8292b0"><span id="wc-pct">0</span>% of 250</span>
+              </div>
+              <div class="flex gap-2">
+                <button class="btn btn-blue btn-sm" onclick="checkStructure()">Check Structure</button>
+                <button class="btn btn-ghost btn-sm" onclick="saveDraft()">Save Draft</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feedback -->
+          <div id="w-feedback" class="card hidden">
+            <div class="text-sm font-semibold mb-3" style="color:#f0f4ff">Structure Analysis</div>
+            <div id="w-fb-items"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4" id="w-scores"></div>
+          </div>
+        </div>
+
+        <!-- Writing sidebar -->
+        <div class="space-y-4">
+          <div class="card card-accent-orange">
+            <div class="text-xs font-semibold mb-3" style="color:#fb923c">STRUCTURE CHECKLIST</div>
+            <div class="space-y-2.5">
+              <div id="chk-intro" class="flex gap-2 text-xs" style="color:#8292b0">
+                <span id="chk-intro-dot" class="w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 text-xs" style="border-color:#4a5770">·</span>
+                <div><strong class="block mb-0.5" style="color:#dce4f5">Introduction</strong>Paraphrase prompt + your position</div>
+              </div>
+              <div id="chk-b1" class="flex gap-2 text-xs" style="color:#8292b0">
+                <span id="chk-b1-dot" class="w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 text-xs" style="border-color:#4a5770">·</span>
+                <div><strong class="block mb-0.5" style="color:#dce4f5">Body 1</strong>First view + evidence</div>
+              </div>
+              <div id="chk-b2" class="flex gap-2 text-xs" style="color:#8292b0">
+                <span id="chk-b2-dot" class="w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 text-xs" style="border-color:#4a5770">·</span>
+                <div><strong class="block mb-0.5" style="color:#dce4f5">Body 2</strong>Counter-view / your view</div>
+              </div>
+              <div id="chk-conc" class="flex gap-2 text-xs" style="color:#8292b0">
+                <span id="chk-conc-dot" class="w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 text-xs" style="border-color:#4a5770">·</span>
+                <div><strong class="block mb-0.5" style="color:#dce4f5">Conclusion</strong>Summarise + restate opinion</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="text-xs font-semibold mb-2" style="color:#8292b0">COHESIVE DEVICES DETECTED</div>
+            <div id="cohesion-chips" class="flex flex-wrap gap-1.5 text-xs">
+              <span style="color:#4a5770;font-size:.72rem">Type to detect devices…</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="text-xs font-semibold mb-2" style="color:#8292b0">WRITING HISTORY</div>
+            <div id="w-hist"><div class="text-xs text-center py-3" style="color:#4a5770">No drafts saved</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─────────────────── SPEAKING ─────────────────── -->
+    <div class="pnl" id="pnl-speaking">
+      <div class="mb-5">
+        <h1 class="text-xl font-bold mb-0.5" style="color:#f0f4ff">Speaking — Part 2</h1>
+        <p class="text-sm" style="color:#8292b0">Cue card practice · Browser speech synthesis · 1 min prep + 2 min talk</p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="space-y-4">
+          <!-- Cue card -->
+          <div class="card card-accent-orange" style="border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.04)">
+            <div class="tag tag-orange mb-3">Part 2 Cue Card</div>
+            <div class="font-semibold mb-3" style="color:#f0f4ff;font-size:.95rem">Describe a piece of technology that has changed your life.</div>
+            <div class="text-sm mb-3" style="color:#dce4f5">
+              <div class="mb-1 text-xs font-semibold" style="color:#8292b0">You should say:</div>
+              <ul class="space-y-1" style="color:#8292b0">
+                <li>• what the technology is</li>
+                <li>• when you first started using it</li>
+                <li>• how you use it in your daily life</li>
+                <li>• and explain how it has changed your life</li>
+              </ul>
+            </div>
+            <div class="text-xs" style="color:#4a5770">1 minute preparation · 1–2 minutes speaking</div>
+          </div>
+
+          <!-- Timer controls -->
+          <div class="card text-center">
+            <!-- Waveform -->
+            <div class="flex justify-center gap-1 items-end h-10 mb-3" id="wave-bars"></div>
+            <div id="spk-time" class="font-mono font-bold mb-1" style="font-size:2.2rem;color:#f0f4ff">1:00</div>
+            <div id="spk-phase-lbl" class="text-xs mb-4" style="color:#8292b0">Ready to start preparation</div>
+            <div class="flex gap-2 justify-center flex-wrap">
+              <button id="btn-prep" class="btn btn-orange" onclick="startPrep()">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Start 1-min Prep
+              </button>
+              <button id="btn-spk" class="btn btn-cyan" onclick="startSpeak()" disabled>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                Start Speaking
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="resetSpeak()">Reset</button>
+            </div>
+            <div id="spk-status" class="text-xs mt-3" style="color:#4a5770">Press "Start 1-min Prep" to begin</div>
+          </div>
+
+          <!-- Sample answer with TTS -->
+          <div class="card">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs font-semibold" style="color:#8292b0">SAMPLE BAND 8 ANSWER</div>
+              <div class="flex gap-2">
+                <button class="btn btn-ghost btn-xs" onclick="readAloud()" id="tts-btn">🔊 Read aloud</button>
+                <button class="btn btn-ghost btn-xs" onclick="stopAloud()">■ Stop</button>
+              </div>
+            </div>
+            <p class="text-xs leading-6" style="color:#8292b0" id="sample-txt">
+              "The piece of technology that has genuinely transformed my life is the smartphone. I got my first one around ten years ago when they were just becoming mainstream, and honestly I couldn't have predicted how central it would become to everything I do. On a practical level, I use it for navigation, payments, staying in touch with friends and family across different time zones, and managing my calendar. But beyond the practical, it has shifted how I consume information — I now read far more than I used to, and I have access to courses and podcasts that have genuinely improved my professional skills. That said, I'm also conscious of the downsides — the notifications and the pull of social media have definitely affected my ability to concentrate on long tasks. If I'm honest, I think the technology itself is neither good nor bad; it's simply a mirror of how you choose to use it. For me, on balance, having a smartphone has been overwhelmingly positive — it has reduced friction in almost every area of daily life."
+            </p>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="space-y-4">
+          <div class="card">
+            <div class="text-xs font-semibold mb-3" style="color:#8292b0">BAND DESCRIPTORS</div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span style="color:#dce4f5;font-weight:600">Fluency & Coherence</span><span class="tag tag-blue" style="font-size:.62rem">FC</span></div>
+                <div class="text-xs leading-5" style="color:#8292b0">Speak at length without noticeable effort. Use cohesive devices naturally — not mechanically.</div>
+              </div>
+              <div class="border-t pt-3" style="border-color:#2a3349">
+                <div class="flex justify-between text-xs mb-1"><span style="color:#dce4f5;font-weight:600">Lexical Resource</span><span class="tag tag-cyan" style="font-size:.62rem">LR</span></div>
+                <div class="text-xs leading-5" style="color:#8292b0">Use a wide range of vocabulary precisely. Avoid repetition and paraphrase flexibly.</div>
+              </div>
+              <div class="border-t pt-3" style="border-color:#2a3349">
+                <div class="flex justify-between text-xs mb-1"><span style="color:#dce4f5;font-weight:600">Grammatical Range</span><span class="tag tag-green" style="font-size:.62rem">GR</span></div>
+                <div class="text-xs leading-5" style="color:#8292b0">Use complex structures naturally. Minor errors are acceptable at Band 7–8.</div>
+              </div>
+              <div class="border-t pt-3" style="border-color:#2a3349">
+                <div class="flex justify-between text-xs mb-1"><span style="color:#dce4f5;font-weight:600">Pronunciation</span><span class="tag tag-orange" style="font-size:.62rem">PR</span></div>
+                <div class="text-xs leading-5" style="color:#8292b0">Clear throughout. Accent does not impede understanding.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-accent-blue">
+            <div class="text-xs font-semibold mb-2" style="color:#92abff">FLUENCY TECHNIQUES</div>
+            <div class="space-y-2 text-xs leading-5" style="color:#8292b0">
+              <div>→ Open with: <em>"The piece of technology I'd like to talk about is…"</em></div>
+              <div>→ Use <strong style="color:#dce4f5">PEEL</strong>: Point → Explain → Example → Link</div>
+              <div>→ Buy time naturally: <em>"That's a great point to think about…"</em></div>
+              <div>→ Aim for 180–220 words in a 2-minute response</div>
+              <div>→ Record yourself on your phone and listen back — it's uncomfortable and effective</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─────────────────── PRICING ─────────────────── -->
+    <div class="pnl" id="pnl-pricing">
+      <div class="text-center mb-8">
+        <div class="tag tag-blue mx-auto mb-3" style="display:inline-flex">Pricing</div>
+        <h1 class="text-2xl font-bold mb-2" style="color:#f0f4ff">Simple, transparent pricing</h1>
+        <p class="text-sm max-w-md mx-auto" style="color:#8292b0">All progress is stored locally. Cancel anytime — no questions asked.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-8">
+        <!-- Free -->
+        <div class="price-card">
+          <div class="text-xs font-bold mb-1" style="color:#4a5770;letter-spacing:.08em">STARTER</div>
+          <div class="text-lg font-bold mb-4" style="color:#f0f4ff">Free</div>
+          <div class="text-2xl font-black mb-5" style="color:#f0f4ff">$0<span class="text-sm font-normal" style="color:#8292b0">/mo</span></div>
+          <ul class="space-y-2 text-xs mb-5" style="color:#8292b0">
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>5 listening exercises/month</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>2 reading passages/week</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Live word counter</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Dashboard & score history</li>
+            <li class="flex gap-2"><span style="color:#4a5770">✗</span><span style="color:#4a5770">AI structure analysis</span></li>
+            <li class="flex gap-2"><span style="color:#4a5770">✗</span><span style="color:#4a5770">Full mock exams</span></li>
+          </ul>
+          <button class="btn btn-ghost w-full justify-center" id="free-btn" onclick="downgradeFree()">Current plan</button>
+        </div>
+
+        <!-- Premium -->
+        <div class="price-card featured">
+          <div class="text-xs font-bold mb-1" style="color:#92abff;letter-spacing:.08em">MOST POPULAR</div>
+          <div class="text-lg font-bold mb-4" style="color:#f0f4ff">Premium</div>
+          <div class="text-2xl font-black mb-5" style="color:#f0f4ff">$149<span class="text-sm font-normal" style="color:#8292b0">/yr</span></div>
+          <ul class="space-y-2 text-xs mb-5" style="color:#dce4f5">
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span><strong>Unlimited</strong> listening & reading</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>AI writing structure analysis</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Full band score breakdown</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>12 timed mock exams</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Performance radar chart</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Band Score Guarantee</li>
+          </ul>
+          <button class="btn btn-blue w-full justify-center" id="prem-btn" onclick="openPayModal()">Subscribe — $149/yr</button>
+          <p class="text-center text-xs mt-2" style="color:#4a5770">≈ $12.42/month</p>
+        </div>
+
+        <!-- VIP -->
+        <div class="price-card">
+          <div class="text-xs font-bold mb-1" style="color:#4a5770;letter-spacing:.08em">ELITE</div>
+          <div class="text-lg font-bold mb-4" style="color:#f0f4ff">VIP Coaching</div>
+          <div class="text-2xl font-black mb-5" style="color:#f0f4ff">$349<span class="text-sm font-normal" style="color:#8292b0">/mo</span></div>
+          <ul class="space-y-2 text-xs mb-5" style="color:#8292b0">
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Everything in Premium</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>4× live 1-on-1 calls/month</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Essay marked by examiner</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Speaking recordings reviewed</li>
+            <li class="flex gap-2"><span style="color:#4ade80">✓</span>Full refund if target not met</li>
+          </ul>
+          <button class="btn btn-ghost w-full justify-center">Contact admissions</button>
+        </div>
+      </div>
+
+      <!-- Guarantee -->
+      <div class="card max-w-3xl mx-auto" style="background:rgba(74,101,245,.06);border-color:rgba(74,101,245,.2)">
+        <div class="flex items-center gap-4">
+          <div class="text-3xl">🎯</div>
+          <div>
+            <div class="font-semibold mb-0.5" style="color:#f0f4ff">Band Score Improvement Guarantee</div>
+            <div class="text-sm" style="color:#8292b0">Complete 30 hours of practice within 90 days. If your real IELTS band does not improve, we'll refund every dollar.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─────────────────── ACCOUNT ─────────────────── -->
+    <div class="pnl" id="pnl-account">
+      <div class="mb-5">
+        <h1 class="text-xl font-bold mb-0.5" style="color:#f0f4ff">Account</h1>
+        <p class="text-sm" style="color:#8292b0">All data is stored in your browser only — never sent to a server.</p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 max-w-2xl">
+        <div class="card">
+          <div class="text-sm font-semibold mb-3" style="color:#f0f4ff">Profile</div>
+          <div class="space-y-3">
+            <div><label class="text-xs mb-1 block" style="color:#8292b0">Display name</label><input id="acc-name" class="inp" value="IELTS Student"/></div>
+            <div><label class="text-xs mb-1 block" style="color:#8292b0">Email</label><input id="acc-email" class="inp" type="email" placeholder="you@email.com"/></div>
+            <div><label class="text-xs mb-1 block" style="color:#8292b0">Exam date (target)</label><input id="acc-date" class="inp" type="date"/></div>
+            <button class="btn btn-blue btn-sm" onclick="saveProfile()">Save</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="text-sm font-semibold mb-3" style="color:#f0f4ff">Subscription</div>
+          <div class="card-inner mb-3">
+            <div class="flex justify-between text-sm mb-1"><span style="color:#8292b0">Plan</span><span id="acc-plan" style="color:#f0f4ff;font-weight:600">Free</span></div>
+            <div class="flex justify-between text-sm"><span style="color:#8292b0">Status</span><span id="acc-status" class="tag tag-blue">Active</span></div>
+          </div>
+          <button class="btn btn-blue w-full justify-center mb-2 btn-sm" onclick="openPayModal()" id="acc-upgrade">Upgrade to Premium</button>
+          <button class="btn btn-ghost w-full justify-center btn-sm" onclick="downgradeFree()">Downgrade to Free</button>
+        </div>
+
+        <div class="card xl:col-span-2">
+          <div class="text-sm font-semibold mb-3" style="color:#f0f4ff">Data</div>
+          <div class="flex gap-3 flex-wrap">
+            <button class="btn btn-ghost btn-sm" onclick="exportJSON()">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export as JSON
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="nukeData()">Clear all local data</button>
+          </div>
+          <p class="text-xs mt-3" style="color:#4a5770">Clearing data removes all scores, drafts, and settings permanently.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   LOCAL STORAGE — versioned key prefix v2_
+═══════════════════════════════════════════════ */
+const K = {
+  PREMIUM:'sl_v2_premium', SCORES:'sl_v2_scores', WRITING:'sl_v2_writing',
+  TARGET:'sl_v2_target', PROFILE:'sl_v2_profile', STREAK:'sl_v2_streak',
+  LAST:'sl_v2_last', ACTIVITY:'sl_v2_activity'
+};
+const ls = {
+  g(k,d=null){ try{ const v=localStorage.getItem(k); return v!=null?JSON.parse(v):d; }catch{return d;} },
+  s(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} },
+  r(k){ localStorage.removeItem(k); }
+};
+
+let ST = {
+  premium: ls.g(K.PREMIUM,false),
+  scores:  ls.g(K.SCORES,[]),
+  writing: ls.g(K.WRITING,[]),
+  target:  ls.g(K.TARGET,6.5),
+  profile: ls.g(K.PROFILE,{name:'IELTS Student',email:'',date:''}),
+  streak:  ls.g(K.STREAK,0),
+  last:    ls.g(K.LAST,null),
+  activity:ls.g(K.ACTIVITY,{})
+};
+const save = () => {
+  ls.s(K.PREMIUM,ST.premium); ls.s(K.SCORES,ST.scores);
+  ls.s(K.WRITING,ST.writing); ls.s(K.TARGET,ST.target);
+  ls.s(K.PROFILE,ST.profile); ls.s(K.STREAK,ST.streak);
+  ls.s(K.LAST,ST.last); ls.s(K.ACTIVITY,ST.activity);
+};
+
+/* ═══════════════════════════════════════════════
+   TOASTS
+═══════════════════════════════════════════════ */
+function toast(msg,type='info'){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.textContent=msg;
+  c.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),350); },3200);
+}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+function goTo(id,el){
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('pnl-'+id).classList.add('on');
+  if(el) el.classList.add('on');
+  recordActivity();
+}
+
+/* ═══════════════════════════════════════════════
+   STREAK & ACTIVITY
+═══════════════════════════════════════════════ */
+function recordActivity(){
+  const today = new Date().toISOString().slice(0,10);
+  const yest  = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(ST.last===today) return;
+  if(ST.last===yest) ST.streak++;
+  else ST.streak = ST.last ? 1 : ST.streak+1;
+  ST.last=today;
+  // log in activity map (up to level 4 per day)
+  ST.activity[today]=(ST.activity[today]||0)+1;
+  save();
+  refreshDash();
+}
+
+/* ═══════════════════════════════════════════════
+   DASHBOARD REFRESH
+═══════════════════════════════════════════════ */
+function refreshDash(){
+  const lArr=ST.scores.filter(s=>s.t==='L');
+  const rArr=ST.scores.filter(s=>s.t==='R');
+  const lAvg=lArr.length?(lArr.reduce((a,s)=>a+s.b,0)/lArr.length).toFixed(1):'—';
+  const rAvg=rArr.length?(rArr.reduce((a,s)=>a+s.b,0)/rArr.length).toFixed(1):'—';
+  set('ds-l',lAvg); set('ds-r',rAvg);
+  set('ds-w',ST.writing.length);
+  set('ds-streak',ST.streak);
+
+  // Plan badge
+  const isPrem=ST.premium;
+  setEl('dash-plan-tag',el=>{ el.textContent=isPrem?'Premium ✓':'Free Plan'; el.className='tag '+(isPrem?'tag-cyan':'tag-blue'); });
+  setEl('sb-plan-pill',el=>el.textContent=isPrem?'PRO':'FREE');
+  setEl('sb-plan-label',el=>{ el.textContent=isPrem?'Premium Plan':'Free Plan'; el.style.color=isPrem?'#22d3ee':'#8292b0'; });
+  setEl('sb-upgrade-btn',el=>el.style.display=isPrem?'none':'');
+  setEl('acc-plan',el=>el.textContent=isPrem?'Premium':'Free');
+  setEl('acc-status',el=>{ el.className='tag '+(isPrem?'tag-cyan':'tag-blue'); el.textContent=isPrem?'Active ✓':'Active'; });
+  setEl('acc-upgrade',el=>{ el.textContent=isPrem?'Premium active ✓':'Upgrade to Premium'; el.disabled=isPrem; });
+  setEl('free-btn',el=>el.textContent=isPrem?'Downgrade to Free':'Current plan');
+  setEl('prem-btn',el=>{ el.textContent=isPrem?'Current plan ✓':'Subscribe — $149/yr'; el.disabled=isPrem; });
+
+  // Progress bars
+  const t=parseFloat(ST.target)||6.5;
+  const lPct=lArr.length?Math.min(100,Math.round((parseFloat(lAvg)||0)/t*100)):0;
+  const rPct=rArr.length?Math.min(100,Math.round((parseFloat(rAvg)||0)/t*100)):0;
+  const wPct=Math.min(100,ST.writing.length*10);
+  setBar('prog-l',lPct); setBar('prog-r',rPct); setBar('prog-w',wPct); setBar('prog-s',0);
+  set('prog-l-txt',lAvg==='—'?'—':lAvg+' / '+t);
+  set('prog-r-txt',rAvg==='—'?'—':rAvg+' / '+t);
+  set('prog-w-txt',ST.writing.length+' drafts');
+  set('prog-s-txt','—');
+
+  // Target sel
+  document.getElementById('target-sel').value=String(ST.target);
+
+  // Score history
+  const hist=document.getElementById('score-hist');
+  const all=[...ST.scores].reverse().slice(0,10);
+  if(!all.length){ hist.innerHTML='<div class="text-sm text-center py-4" style="color:#4a5770">Complete a quiz to see scores here.</div>'; }
+  else hist.innerHTML=all.map(s=>`
+    <div class="flex items-center justify-between py-2 border-b" style="border-color:#2a3349">
+      <div class="flex items-center gap-2">
+        <span class="tag tag-${s.t==='L'?'cyan':s.t==='R'?'green':'blue'}" style="font-size:.62rem">${s.t==='L'?'Listening':s.t==='R'?'Reading':'Writing'}</span>
+        <span class="text-xs" style="color:#4a5770">${s.date}</span>
+      </div>
+      <span class="font-bold text-sm" style="color:#f0f4ff">Band ${s.b}</span>
+    </div>`).join('');
+
+  // Listening / writing sub-histories
+  renderLHist(); renderWHist();
+
+  // Radar
+  drawRadar(parseFloat(lAvg)||0, parseFloat(rAvg)||0,
+    ST.writing.length?Math.min(9,(4+ST.writing.length*0.4)):0, 0);
+
+  // Heatmap
+  buildHeatmap();
+}
+
+function set(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+function setEl(id,fn){ const el=document.getElementById(id); if(el) fn(el); }
+function setBar(id,pct){ const el=document.getElementById(id); if(el) el.style.width=pct+'%'; }
+
+function saveTarget(v){ ST.target=parseFloat(v); save(); toast('Target set to Band '+v,'ok'); refreshDash(); }
+
+/* ═══════════════════════════════════════════════
+   RADAR CHART (Canvas API)
+═══════════════════════════════════════════════ */
+function drawRadar(l,r,w,s){
+  const canvas=document.getElementById('radar');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=220,H=220,cx=W/2,cy=H/2,R=80;
+  ctx.clearRect(0,0,W,H);
+  const labels=['Listening','Reading','Writing','Speaking'];
+  const values=[l,r,w,s];
+  const maxV=9;
+  const angles=labels.map((_,i)=>(i/labels.length)*Math.PI*2-Math.PI/2);
+
+  // Grid rings
+  [3,5,7,9].forEach(ring=>{
+    ctx.beginPath();
+    angles.forEach((a,i)=>{
+      const f=ring/maxV*R;
+      const x=cx+Math.cos(a)*f, y=cy+Math.sin(a)*f;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle='rgba(42,51,73,.8)'; ctx.lineWidth=1; ctx.stroke();
+  });
+
+  // Spokes
+  angles.forEach(a=>{
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    ctx.strokeStyle='rgba(42,51,73,.6)'; ctx.lineWidth=1; ctx.stroke();
+  });
+
+  // Data polygon
+  ctx.beginPath();
+  angles.forEach((a,i)=>{
+    const f=Math.min(values[i],maxV)/maxV*R;
+    const x=cx+Math.cos(a)*f, y=cy+Math.sin(a)*f;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.fillStyle='rgba(74,101,245,.2)'; ctx.fill();
+  ctx.strokeStyle='#4a65f5'; ctx.lineWidth=2; ctx.stroke();
+
+  // Dots
+  angles.forEach((a,i)=>{
+    const f=Math.min(values[i],maxV)/maxV*R;
+    ctx.beginPath();
+    ctx.arc(cx+Math.cos(a)*f,cy+Math.sin(a)*f,4,0,Math.PI*2);
+    ctx.fillStyle='#4a65f5'; ctx.fill();
+    ctx.strokeStyle='#0d1117'; ctx.lineWidth=1.5; ctx.stroke();
+  });
+
+  // Labels
+  ctx.font='600 10px "DM Sans",sans-serif';
+  ctx.fillStyle='#8292b0';
+  ctx.textAlign='center';
+  angles.forEach((a,i)=>{
+    const lx=cx+Math.cos(a)*(R+16);
+    const ly=cy+Math.sin(a)*(R+16)+4;
+    ctx.fillText(labels[i]+(values[i]?` ${values[i].toFixed(1)}`:''),lx,ly);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   HEATMAP
+═══════════════════════════════════════════════ */
+function buildHeatmap(){
+  const el=document.getElementById('heatmap');
+  if(!el) return;
+  el.innerHTML='';
+  const days=70;
+  const now=new Date();
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(now-i*86400000).toISOString().slice(0,10);
+    const v=ST.activity[d]||0;
+    const lv=v===0?'':v<=1?'l1':v<=2?'l2':v<=3?'l3':'l4';
+    const cell=document.createElement('div');
+    cell.className='hc'+(lv?' '+lv:'');
+    cell.title=d+(v?` · ${v} session(s)`:'');
+    el.appendChild(cell);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   LISTENING
+═══════════════════════════════════════════════ */
+const L_ANS={
+  l1:['eight oclock',"eight o'clock",'8 oclock',"8 o'clock",'eight'],
+  l2:['student card','id card','student id'],
+  l3:['hartley','the hartley'],
+  l4:['wednesday','wednesdays'],
+  l5:['0800 1234','08001234','1234']
+};
+const norm=s=>s.toLowerCase().trim().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();
+
+function submitListening(){
+  let ok=0;
+  ['l1','l2','l3','l4','l5'].forEach(id=>{
+    const el=document.getElementById(id);
+    const v=norm(el.value);
+    const pass=L_ANS[id].some(a=>norm(a)===v||v.includes(norm(a)));
+    el.classList.remove('ok','bad');
+    el.classList.add(pass?'ok':'bad');
+    if(pass) ok++;
+  });
+  const band=ok===5?8.5:ok===4?7.0:ok===3?5.5:ok===2?4.5:4.0;
+  const col=ok>=4?'rgba(74,222,128,.12)':ok>=3?'rgba(251,146,60,.1)':'rgba(248,113,113,.08)';
+  const bcol=ok>=4?'rgba(74,222,128,.3)':ok>=3?'rgba(251,146,60,.25)':'rgba(248,113,113,.2)';
+  const msg=ok>=4?'Excellent!':ok>=3?'Good work — review the errors above.':'Keep practising — check the script below.';
+  const res=document.getElementById('l-result');
+  res.style.background=col; res.style.borderColor=bcol;
+  res.innerHTML=`<div class="flex justify-between items-center flex-wrap gap-2">
+    <div><div class="font-bold text-sm" style="color:#f0f4ff">${ok}/5 correct — ${msg}</div></div>
+    <div class="font-black text-lg" style="color:#f0f4ff">Band <span style="color:${ok>=4?'#4ade80':ok>=3?'#fb923c':'#f87171'}">${band}</span></div>
+  </div>`;
+  res.classList.remove('hidden');
+  ST.scores.push({t:'L',b:band,date:new Date().toLocaleDateString(),ok});
+  save(); refreshDash();
+  toast(`Listening: Band ${band}`,'ok');
+}
+
+function resetListening(){
+  ['l1','l2','l3','l4','l5'].forEach(id=>{ const e=document.getElementById(id); e.value=''; e.classList.remove('ok','bad'); });
+  document.getElementById('l-result').classList.add('hidden');
+}
+
+function renderLHist(){
+  const el=document.getElementById('l-hist');
+  if(!el) return;
+  const arr=ST.scores.filter(s=>s.t==='L').slice(-5).reverse();
+  if(!arr.length){ el.innerHTML='<div class="text-xs text-center py-3" style="color:#4a5770">No attempts yet</div>'; return; }
+  el.innerHTML=arr.map(s=>`<div class="flex justify-between py-1.5 border-b text-xs" style="border-color:#2a3349">
+    <span style="color:#4a5770">${s.date}</span>
+    <span style="color:#22d3ee;font-weight:700">Band ${s.b} · ${s.ok}/5</span>
+  </div>`).join('');
+}
+
+function toggleEl(id){ document.getElementById(id).classList.toggle('hidden'); }
+
+/* ═══════════════════════════════════════════════
+   READING
+═══════════════════════════════════════════════ */
+const RDG_Q=[
+  {q:'1. What term does Cal Newport use to describe logistical tasks performed while distracted?',
+   opts:['Deep work','Flow state','Shallow work','Ego depletion'],ans:2},
+  {q:'2. What does neurological research suggest about the prefrontal cortex after fragmented attention?',
+   opts:['It becomes hyperactive','It shows reduced activity','It develops new neural pathways','It increases creative output'],ans:1},
+  {q:'3. How much more productive were workers in a state of flow, according to the McKinsey study?',
+   opts:['Twice as productive','Three times as productive','Four times as productive','Five times as productive'],ans:3},
+  {q:'4. What does the MIT Human Dynamics Laboratory finding suggest about productivity?',
+   opts:['Individual IQ is the key predictor','In-person interaction is the strongest predictor','Remote work outperforms office work','Deep work always outperforms collaboration'],ans:1},
+  {q:'5. What approach have companies like GitHub and Basecamp adopted to protect focus time?',
+   opts:['Banning all digital tools','Implementing open-plan offices only','No-meeting days and asynchronous communication','Mandatory deep work quotas enforced by managers'],ans:2}
+];
+let rSel={};
+
+function renderReading(){
+  const c=document.getElementById('rdg-qs');
+  c.innerHTML=RDG_Q.map((q,qi)=>`
+    <div class="card-inner">
+      <div class="text-xs font-semibold mb-2" style="color:#8292b0">${q.q}</div>
+      ${q.opts.map((o,oi)=>`
+        <div class="ropt" id="ro-${qi}-${oi}" onclick="selRdg(${qi},${oi})">
+          <span class="w-5 h-5 rounded border flex items-center justify-center text-xs flex-shrink-0" style="border-color:currentColor;color:#4a5770;font-weight:700">${String.fromCharCode(65+oi)}</span>
+          ${o}
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function selRdg(qi,oi){
+  const prev=rSel[qi];
+  if(prev!==undefined){ const e=document.getElementById(`ro-${qi}-${prev}`); if(e){e.classList.remove('sel');} }
+  rSel[qi]=oi;
+  const cur=document.getElementById(`ro-${qi}-${oi}`); if(cur) cur.classList.add('sel');
+}
+
+function submitReading(){
+  if(Object.keys(rSel).length<RDG_Q.length){ toast('Answer all 5 questions first.','err'); return; }
+  let ok=0;
+  RDG_Q.forEach((q,qi)=>{
+    q.opts.forEach((_,oi)=>{
+      const el=document.getElementById(`ro-${qi}-${oi}`);
+      if(!el) return;
+      el.classList.remove('sel'); el.classList.add('lock');
+    });
+    const chosen=rSel[qi];
+    if(chosen===q.ans){ document.getElementById(`ro-${qi}-${chosen}`).classList.add('right'); ok++; }
+    else{
+      document.getElementById(`ro-${qi}-${chosen}`)?.classList.add('wrong');
+      document.getElementById(`ro-${qi}-${q.ans}`)?.classList.add('right');
+    }
+  });
+  const band=ok===5?8.5:ok===4?7.0:ok===3?6.0:ok===2?5.0:4.0;
+  const res=document.getElementById('r-result');
+  const col=ok>=4?'rgba(74,222,128,.12)':ok>=3?'rgba(251,146,60,.1)':'rgba(248,113,113,.08)';
+  const bcol=ok>=4?'rgba(74,222,128,.3)':ok>=3?'rgba(251,146,60,.25)':'rgba(248,113,113,.2)';
+  res.style.background=col; res.style.borderColor=bcol;
+  res.innerHTML=`<div class="flex justify-between items-center flex-wrap gap-2">
+    <div class="font-bold text-sm" style="color:#f0f4ff">${ok}/5 · ${ok>=4?'Strong performance!':ok>=3?'Review your errors.':'Re-read the passage carefully.'}</div>
+    <div class="font-black text-lg" style="color:#f0f4ff">Band <span style="color:${ok>=4?'#4ade80':ok>=3?'#fb923c':'#f87171'}">${band}</span></div>
+  </div>`;
+  res.classList.remove('hidden');
+  ST.scores.push({t:'R',b:band,date:new Date().toLocaleDateString(),ok});
+  save(); refreshDash();
+  toast(`Reading: Band ${band}`,'ok');
+}
+
+function resetReading(){ rSel={}; renderReading(); document.getElementById('r-result').classList.add('hidden'); }
+
+/* ═══════════════════════════════════════════════
+   WRITING
+═══════════════════════════════════════════════ */
+const DEVICES=['furthermore','in addition','moreover','additionally','however','on the other hand',
+  'in contrast','nevertheless','despite this','although','even though','in conclusion',
+  'to conclude','to summarise','therefore','as a result','consequently','for instance',
+  'for example','to illustrate','such as','firstly','secondly','finally',
+  'in my opinion','it is argued','this suggests','this demonstrates'];
+
+function liveWriting(){
+  const txt=document.getElementById('essay').value;
+  const wc=txt.trim()===''?0:txt.trim().split(/\s+/).length;
+  set('wc',wc);
+  const pct=Math.min(100,Math.round(wc/250*100));
+  set('wc-pct',pct);
+  setBar('wc-bar',pct);
+  const st=document.getElementById('wc-status');
+  if(wc<150){ st.textContent='Below minimum'; st.style.color='#f87171'; }
+  else if(wc<250){ st.textContent='Getting there…'; st.style.color='#fb923c'; }
+  else if(wc<350){ st.textContent='✓ Minimum met'; st.style.color='#22d3ee'; }
+  else { st.textContent='✓ Full length'; st.style.color='#4ade80'; }
+
+  // Live device chips
+  const found=DEVICES.filter(d=>new RegExp('\\b'+d.replace(/ /g,'\\s+')+'\\b','i').test(txt));
+  const chips=document.getElementById('cohesion-chips');
+  chips.innerHTML=DEVICES.slice(0,18).map(d=>{
+    const hit=found.includes(d);
+    return `<span style="font-size:.68rem;padding:2px 8px;border-radius:99px;font-weight:600;background:${hit?'rgba(34,211,238,.1)':'rgba(42,51,73,.5)'};color:${hit?'#22d3ee':'#4a5770'};border:1px solid ${hit?'rgba(34,211,238,.2)':'transparent'}">${d}</span>`;
+  }).join('');
+
+  // Live checklist
+  const paras=txt.split(/\n\s*\n/).filter(p=>p.trim().length>30);
+  tickChk('intro',  paras.length>=1 && paras[0]?.split(/\s+/).length>=30);
+  tickChk('b1',     paras.length>=2);
+  tickChk('b2',     paras.length>=3);
+  tickChk('conc',   /\b(in conclusion|to conclude|to summarise|in summary|overall)\b/i.test(txt) && wc>=200);
+}
+
+function tickChk(id,ok){
+  const dot=document.getElementById('chk-'+id+'-dot');
+  if(!dot) return;
+  dot.textContent=ok?'✓':'·';
+  dot.style.borderColor=ok?'#22d3ee':'#4a5770';
+  dot.style.color=ok?'#22d3ee':'#4a5770';
+  dot.style.background=ok?'rgba(34,211,238,.1)':'';
+}
+
+function checkStructure(){
+  const txt=document.getElementById('essay').value;
+  const wc=txt.trim()===''?0:txt.trim().split(/\s+/).length;
+  if(wc<50){ toast('Write at least 50 words first.','err'); return; }
+
+  const paras=txt.split(/\n\s*\n/).filter(p=>p.trim().length>30);
+  const found=DEVICES.filter(d=>new RegExp('\\b'+d.replace(/ /g,'\\s+')+'\\b','i').test(txt));
+
+  const checks=[
+    {ok:wc>=250,    icon:'📏', lbl:'Word Count',         msg:wc>=250?`${wc} words — meets the 250-word minimum.`:`${wc} words — need ${250-wc} more.`},
+    {ok:paras.length>=4, icon:'📄', lbl:'Paragraphs',  msg:paras.length>=4?`${paras.length} paragraphs — well structured.`:`${paras.length} paragraph(s) — use blank lines to separate Intro, Body 1, Body 2, Conclusion.`},
+    {ok:found.length>=4, icon:'🔗', lbl:'Cohesion',    msg:found.length>=4?`${found.length} devices found (${found.slice(0,3).join(', ')}…).`:`Only ${found.length} cohesive device(s). Add: Furthermore, However, In conclusion…`},
+    {ok:/\b(in conclusion|to conclude|to summarise|overall)\b/i.test(txt), icon:'🏁', lbl:'Conclusion',  msg:/\b(in conclusion|to conclude|to summarise|overall)\b/i.test(txt)?'Conclusion phrase detected.':'No conclusion phrase found. End with "In conclusion,…"'},
+    {ok:/\b(however|on the other hand|in contrast|despite|although|critics|opponents)\b/i.test(txt), icon:'⚖️', lbl:'Counter-argument', msg:/\b(however|on the other hand|in contrast|despite|although)\b/i.test(txt)?'Counter-argument language found — balanced writing.':'No counter-argument detected. Add "However,…" or "On the other hand,…"'},
+    {ok:paras.length>=1&&paras[0]?.split(/\s+/).length>=40, icon:'🚀', lbl:'Introduction',  msg:paras.length>=1&&paras[0]?.split(/\s+/).length>=40?'Introduction is 40+ words — appropriate length.':'Introduction is too short. Aim for 40–60 words.'}
+  ];
+
+  document.getElementById('w-fb-items').innerHTML=checks.map(c=>`
+    <div class="fb ${c.ok?'fb-ok':wc<100?'fb-warn':'fb-err'}">
+      <span>${c.icon}</span><div><strong>${c.lbl} ${c.ok?'✓':'✗'}</strong> — ${c.msg}</div>
+    </div>`).join('');
+
+  // Score grid
+  const ta=wc>=250&&paras.length>=4?7:wc>=250?6:5;
+  const cc=found.length>=5&&paras.length>=4?7:found.length>=3?6:5;
+  const lr=found.length>=7?7:found.length>=4?6:5;
+  const gr=wc>=250?6.5:5.5;
+  const ov=((ta+cc+lr+gr)/4).toFixed(1);
+
+  document.getElementById('w-scores').innerHTML=[
+    {l:'Task Achievement',v:ta,c:'#4ade80'},{l:'Cohesion & Coherence',v:cc,c:'#22d3ee'},
+    {l:'Lexical Resource',v:lr,c:'#92abff'},{l:'Grammatical Range',v:gr,c:'#fb923c'}
+  ].map(s=>`<div class="stat"><div class="stat-n" style="color:${s.c}">${s.v}</div><div class="stat-l">${s.l}</div></div>`).join('')
+  +`<div class="stat xl:col-span-4 col-span-2" style="background:rgba(74,101,245,.07);border-color:rgba(74,101,245,.2)"><div class="stat-n" style="color:#f0f4ff">${ov}</div><div class="stat-l">Estimated Band</div></div>`;
+
+  document.getElementById('w-feedback').classList.remove('hidden');
+  toast('Structure analysis done.','ok');
+}
+
+function saveDraft(){
+  const txt=document.getElementById('essay').value;
+  const wc=txt.trim()===''?0:txt.trim().split(/\s+/).length;
+  if(wc<10){ toast('Write more before saving.','err'); return; }
+  const found=DEVICES.filter(d=>new RegExp('\\b'+d.replace(/ /g,'\\s+')+'\\b','i').test(txt));
+  const band=wc>=250&&found.length>=4?'6.5+':wc>=250?'6.0':'5.5';
+  ST.writing.push({wc,date:new Date().toLocaleDateString(),band,preview:txt.slice(0,70)+'…'});
+  ST.scores.push({t:'W',b:parseFloat(band)||6,date:new Date().toLocaleDateString()});
+  save(); refreshDash();
+  toast(`Draft saved — ${wc} words, est. Band ${band}`,'ok');
+}
+
+function renderWHist(){
+  const el=document.getElementById('w-hist');
+  if(!el) return;
+  const arr=ST.writing.slice(-4).reverse();
+  if(!arr.length){ el.innerHTML='<div class="text-xs text-center py-3" style="color:#4a5770">No drafts saved</div>'; return; }
+  el.innerHTML=arr.map(w=>`<div class="py-2 border-b" style="border-color:#2a3349">
+    <div class="flex justify-between text-xs mb-0.5"><span style="color:#4a5770">${w.date}</span><span style="color:#fb923c;font-weight:700">~${w.band}</span></div>
+    <div class="text-xs truncate" style="color:#4a5770">${w.preview}</div>
+    <div class="text-xs mt-0.5" style="color:#4a5770">${w.wc} words</div>
+  </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   SPEAKING TIMER
+═══════════════════════════════════════════════ */
+let spkTimer=null, spkPhase='idle';
+
+function buildWave(){
+  const el=document.getElementById('wave-bars');
+  if(!el) return;
+  el.innerHTML='';
+  for(let i=0;i<20;i++){
+    const b=document.createElement('div');
+    b.className='wbar';
+    b.style.height='40px';
+    b.style.animationDelay=(i*0.07)+'s';
+    el.appendChild(b);
+  }
+}
+
+function setWave(on){
+  document.querySelectorAll('.wbar').forEach((b,i)=>{
+    b.style.animationDelay=(i*0.07)+'s';
+    if(on){ b.classList.add('pulse'); b.style.background='linear-gradient(180deg,#22d3ee,#3245e0)'; }
+    else  { b.classList.remove('pulse'); b.style.background='#2a3349'; b.style.transform='scaleY(0.12)'; }
+  });
+}
+
+function startPrep(){
+  if(spkPhase!=='idle') return;
+  spkPhase='prep';
+  document.getElementById('btn-prep').disabled=true;
+  document.getElementById('spk-status').textContent='Prepare your answer…';
+  set('spk-phase-lbl','Preparation time');
+  let t=60;
+  updTimer(t);
+  spkTimer=setInterval(()=>{
+    t--;
+    updTimer(t);
+    if(t<=0){
+      clearInterval(spkTimer); spkPhase='ready';
+      document.getElementById('btn-spk').disabled=false;
+      set('spk-phase-lbl','Prep done — press Start Speaking');
+      document.getElementById('spk-status').textContent='Ready! Press Start Speaking when you\'re set.';
+      updTimer(0);
+      toast('Prep time up! Start speaking when ready.','info');
+    }
+  },1000);
+}
+
+function startSpeak(){
+  if(spkPhase!=='ready') return;
+  spkPhase='speaking';
+  document.getElementById('btn-spk').disabled=true;
+  set('spk-phase-lbl','Speaking time');
+  document.getElementById('spk-status').textContent='Speaking… aim for 1–2 minutes.';
+  setWave(true);
+  let t=120;
+  updTimer(t);
+  spkTimer=setInterval(()=>{
+    t--;
+    updTimer(t);
+    if(t<=0){
+      clearInterval(spkTimer); spkPhase='done'; setWave(false);
+      updTimer(0); set('spk-phase-lbl','Time up!');
+      document.getElementById('spk-status').textContent='Time! The examiner would now ask a follow-up question.';
+      toast('Speaking done — great effort!','ok');
+    }
+  },1000);
+}
+
+function updTimer(s){ const m=Math.floor(s/60); set('spk-time',m+':'+(s%60<10?'0':'')+s%60); }
+
+function resetSpeak(){
+  clearInterval(spkTimer); spkPhase='idle';
+  document.getElementById('btn-prep').disabled=false;
+  document.getElementById('btn-spk').disabled=true;
+  updTimer(60); set('spk-phase-lbl','Ready to start preparation');
+  document.getElementById('spk-status').textContent='Press "Start 1-min Prep" to begin';
+  setWave(false); window.speechSynthesis?.cancel();
+}
+
+function readAloud(){
+  if(!window.speechSynthesis){ toast('Speech synthesis not available in your browser.','err'); return; }
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(document.getElementById('sample-txt').textContent.replace(/"/g,''));
+  u.rate=0.88; u.pitch=1.0; u.lang='en-GB';
+  setWave(true); u.onend=()=>setWave(false);
+  window.speechSynthesis.speak(u);
+  toast('Reading sample answer aloud…','info');
+}
+
+function stopAloud(){ window.speechSynthesis?.cancel(); setWave(false); }
+
+/* ═══════════════════════════════════════════════
+   PAYMENT MODAL
+═══════════════════════════════════════════════ */
+function openPayModal(){
+  if(ST.premium){ toast('You already have Premium! 🎉','ok'); return; }
+  ['pm-num','pm-exp','pm-cvc','pm-name'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pm-num-err').classList.add('hidden');
+  const btn=document.getElementById('pm-btn');
+  btn.disabled=false;
+  btn.innerHTML=`<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>Pay $149.00`;
+  document.getElementById('pay-modal').classList.add('open');
+}
+
+function closePayModal(){ document.getElementById('pay-modal').classList.remove('open'); }
+
+function fmtCard(el){ let v=el.value.replace(/\D/g,'').slice(0,16); el.value=v.match(/.{1,4}/g)?.join(' ')||v; }
+function fmtExp(el){ let v=el.value.replace(/\D/g,'').slice(0,4); if(v.length>=3) v=v.slice(0,2)+' / '+v.slice(2); el.value=v; }
+
+function processPayment(){
+  const num=document.getElementById('pm-num').value.replace(/\s/g,'');
+  const exp=document.getElementById('pm-exp').value;
+  const cvc=document.getElementById('pm-cvc').value;
+  const name=document.getElementById('pm-name').value;
+  const errEl=document.getElementById('pm-num-err');
+
+  // Inline validation
+  if(num.length<13){
+    errEl.textContent='Card number must be at least 13 digits.'; errEl.classList.remove('hidden');
+    return;
+  } errEl.classList.add('hidden');
+  if(!exp||exp.length<7){ toast('Enter a valid expiry date.','err'); return; }
+  if(cvc.length<3){ toast('CVC must be 3 digits.','err'); return; }
+  if(name.length<2){ toast('Enter the name on your card.','err'); return; }
+
+  const btn=document.getElementById('pm-btn');
+  btn.disabled=true;
+  btn.innerHTML=`<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"/><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" class="opacity-75"/></svg>Processing…`;
+
+  // Simulate ~2.2s network round-trip
+  setTimeout(()=>{
+    closePayModal();
+    ST.premium=true;
+    save();
+    refreshDash();
+    toast('🎉 Payment successful — Premium unlocked!','ok');
+    setTimeout(()=>toast('All features are now active. Welcome!','info'),1600);
+  },2200);
+}
+
+function downgradeFree(){
+  if(!ST.premium){ toast('Already on the Free plan.','info'); return; }
+  ST.premium=false; save(); refreshDash();
+  toast('Downgraded to Free plan.','info');
+}
+
+/* ═══════════════════════════════════════════════
+   ACCOUNT
+═══════════════════════════════════════════════ */
+function saveProfile(){
+  ST.profile.name=document.getElementById('acc-name').value;
+  ST.profile.email=document.getElementById('acc-email').value;
+  ST.profile.date=document.getElementById('acc-date').value;
+  save(); toast('Profile saved.','ok');
+}
+
+function loadProfile(){
+  document.getElementById('acc-name').value=ST.profile.name||'IELTS Student';
+  document.getElementById('acc-email').value=ST.profile.email||'';
+  document.getElementById('acc-date').value=ST.profile.date||'';
+}
+
+function exportJSON(){
+  const data={...ST,exported:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='scorelift-data.json';
+  a.click();
+  toast('Data exported.','ok');
+}
+
+function nukeData(){
+  if(!confirm('Delete all scores, drafts, and settings permanently?')) return;
+  Object.values(K).forEach(k=>localStorage.removeItem(k));
+  ST={premium:false,scores:[],writing:[],target:6.5,profile:{name:'IELTS Student',email:'',date:''},streak:0,last:null,activity:{}};
+  refreshDash(); loadProfile();
+  toast('All data cleared.','info');
+}
+
+function saveTarget(v){ ST.target=parseFloat(v); save(); toast('Target: Band '+v,'ok'); refreshDash(); }
+
+/* ═══════════════════════════════════════════════
+   CLOSE MODAL ON BACKDROP
+═══════════════════════════════════════════════ */
+document.getElementById('pay-modal').addEventListener('click',function(e){ if(e.target===this) closePayModal(); });
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  renderReading();
+  buildWave();
+  setWave(false);
+  loadProfile();
+  refreshDash();
+  liveWriting();
+  recordActivity();
+});
+</script>
+</body>
+</html>
